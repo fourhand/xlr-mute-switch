@@ -62,32 +62,33 @@ def main() -> None:
     esr = ESR_EACH  # two in series, two pairs in parallel: same as one capacitor ESR
     freqs = [20, 50, 100, 1000, 10000, 20000]
 
+    print("CALCULATED, NOT MEASURED")
     print("MUTE DEPTH dB, worst case: Ron max 0.25 ohm, C -20%, ESR 0.011 ohm")
     print("source_ohm " + " ".join(f"{f:>8}" for f in freqs))
     for rs in (150, 200, 300):
         vals = [mute_depth_db(f, rs, ron_max, 1.0 - C_TOL, esr) for f in freqs]
         print(f"{rs:10} " + " ".join(f"{v:8.2f}" for v in vals))
+        if rs == 150:
+            print(
+                f"REV B COMPARE 150 ohm worst: rev B 20 Hz -49.18 dB, 20 kHz -55.20 dB; "
+                f"rev C 20 Hz {vals[0]:.2f} dB, 20 kHz {vals[-1]:.2f} dB"
+            )
 
     print("MUTE DEPTH dB, typical Ron 0.10 ohm, nominal C")
     for rs in (150, 200, 300):
         vals = [mute_depth_db(f, rs, ron_typ, 1.0, esr) for f in freqs]
         print(f"{rs:10} " + " ".join(f"{v:8.2f}" for v in vals))
 
-    # Unmuted shunt is 22 kohm in series with the capacitor pair. At 20 Hz the
-    # worst-case capacitor reactance is well under 1 ohm, so the shunt is 22 kohm.
-    r_phantom = 6800.0 * 2.0
-    r_bias = 68000.0 * 2.0
-    r_on_shunt = 1.0 / (1.0 / R_CHARGE + 1.0 / r_phantom + 1.0 / r_bias)
-    print(f"UNMUTED SHUNT with phantom taps conducting: {r_on_shunt:.0f} ohm")
+    # Unmuted shunt is only the 22 kohm charge resistor. The board does not tap pins 2 or 3.
+    print(f"UNMUTED SHUNT, 22 kohm only, no phantom tap: {R_CHARGE:.0f} ohm")
     print("INSERTION LOSS dB")
     for rs, rload, label in (
-        (150, 1500, "150 ohm mic, 1.5 kohm preamp, phantom taps"),
-        (200, 2000, "200 ohm mic, 2 kohm preamp, phantom taps"),
+        (150, 1500, "150 ohm mic, 1.5 kohm preamp, 22 kohm only"),
         (200, 2000, "200 ohm mic, 2 kohm preamp, 22 kohm only"),
-        (150, 10000, "150 ohm mic, 10 kohm preamp, phantom taps"),
+        (150, 10000, "150 ohm mic, 10 kohm preamp, 22 kohm only"),
     ):
-        shunt = R_CHARGE if "22 kohm only" in label else r_on_shunt
-        print(f"  {label}: {insertion_loss_db(rs, rload, shunt):.3f}")
+        print(f"  {label}: {insertion_loss_db(rs, rload, R_CHARGE):.3f}")
+    print("REV B COMPARE insertion, 200 ohm mic, 2 kohm preamp: rev B phantom taps -0.197 dB, rev B 22 kohm only -0.071 dB")
 
     i_typ = led_current(4.95, 0.65, 0.70, VF_5MA, R_LED)
     i_min = led_current(4.70, 0.75, 0.80, VF_MAX, R_LED * (1.0 - R_LED_TOL))
@@ -130,21 +131,9 @@ def main() -> None:
             f"Iz {iz*1000:.1f} mA, Pz {vz*iz*1000:.0f} mW"
         )
 
-    # Phantom source: 48 V through 6.81 kohm on each leg, board tap 6.8 kohm plus diode.
-    # Report the current the board asks for, and a simple available-current estimate
-    # for a dynamic microphone that draws no phantom current.
-    print(f"BOARD 5V DEMAND muted {i_5v_muted*1000:.2f} mA")
-    # Available phantom current if both pins are pulled down through the tap.
-    # Pin voltage collapses as current rises. Solve roughly: each leg supplies I/2.
-    # Vpin = 48 - (I/2)*6810. Tap needs Vpin > diode + drop on 6.8k + regulator headroom.
-    # Headroom target PRE >= 5.7 V, emitter about PRE + 0.1*I, base 8.2, so emitter can sit near 7.4 V.
-    for mic_ma, name in ((0.0, "dynamic mic 0 mA"), (4.0, "condenser mic 4 mA")):
-        # Maximum board current before pin voltage falls to 9.0 V, leaving room for the tap.
-        i_each_limit = (48.0 - 9.0) / 6810.0
-        i_avail = max(0.0, 2 * i_each_limit - mic_ma / 1000.0)
-        print(f"PHANTOM available to board, pins held at 9 V, {name}: {i_avail*1000:.2f} mA")
-    print("PHANTOM current the muted board would draw from 5 V is the 5 V demand above;")
-    print("the phantom tap cannot supply the muted LED current, so the DC jack is required.")
+    print(f"BOARD 5V DEMAND muted {i_5v_muted*1000:.2f} mA, supplied by the DC jack")
+    print("BOARD PHANTOM CURRENT: 0.00 mA. Pins 2 and 3 are not tapped.")
+    print("Mixer phantom passes straight through pin 2 and pin 3. Mute does not open that DC path.")
 
 
 if __name__ == "__main__":

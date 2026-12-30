@@ -43,7 +43,7 @@ def main() -> None:
     if SES.exists():
         SES.unlink()
     subprocess.check_call([
-        "java", "-Djava.awt.headless=true", "-jar", str(FREEROUTING),
+        "xvfb-run", "-a", "java", "-jar", str(FREEROUTING),
         "-de", str(DSN),
         "-do", str(SES),
         "-mp", "8",
