@@ -305,8 +305,8 @@ class Sch:
   (title_block
     (title "XLR Mute Switch")
     (date "2026-12-30")
-    (rev "A")
-    (comment 1 "Balanced shunt mute, phantom pass-through, 9-12 V DC fallback")
+    (rev "B")
+    (comment 1 "Balanced shunt mute, phantom pass-through, 9-12 V DC required for mute")
   )
   (lib_symbols
 {lib_block}
@@ -323,137 +323,148 @@ class Sch:
 
 def build() -> None:
     s = Sch()
-    # --- connectors and audio path ---
-    s.place("J1", "Connector_Audio", "NC3FAH", "NC3FAH", 30, 40, "Connector_Audio:Jack_XLR_Neutrik_NC3FAH_Horizontal",
+    # Blocks are spaced so each crop of the sheet stays readable.
+    # Audio path, top left. Pins 2 and 3 stay wired straight through.
+    s.place("J1", "Connector_Audio", "NC3FAH", "NC3FAH", 35, 40, "Connector_Audio:Jack_XLR_Neutrik_NC3FAH_Horizontal",
             {"1": "GND", "2": "HOT", "3": "COLD"}, lcsc="")
-    s.place("J2", "Connector_Audio", "NC3MAH", "NC3MAH", 70, 40, "Connector_Audio:Jack_XLR_Neutrik_NC3MAH_Horizontal",
+    s.place("J2", "Connector_Audio", "NC3MAH", "NC3MAH", 85, 40, "Connector_Audio:Jack_XLR_Neutrik_NC3MAH_Horizontal",
             {"1": "GND", "2": "HOT", "3": "COLD", "G": "GND"})
-    s.place("J3", "Connector_Audio", "AudioJack3", "FOOTSW_1/4_TRS", 30, 80, "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal",
-            {"T": "FSW_TIP", "S": "GND", "R": "GND"})
-    s.place("J4", "Connector", "Barrel_Jack", "DC_9-12V", 70, 80, "Connector_BarrelJack:BarrelJack_Horizontal",
-            {"1": "DC_IN", "2": "GND"})
-    s.place("SW1", "Switch", "SW_SPDT", "MODE", 110, 80, "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q",
-            {"1": "+5V", "2": "MODE", "3": "GND"})
 
-    # Mute capacitor, back-to-back 2200 uF, plus charge resistor and PhotoMOS shunt.
-    s.place("C1", "Device", "C_Polarized", "2200uF 35V", 40, 120, "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+    # Two back-to-back pairs, the pairs in parallel. 22000 uF 63 V each.
+    s.place("C1", "Device", "C_Polarized", "22000uF 63V", 30, 80, "Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn",
             {"1": "HOT", "2": "CAP_MID"})
-    s.place("C2", "Device", "C_Polarized", "2200uF 35V", 55, 120, "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+    s.place("C2", "Device", "C_Polarized", "22000uF 63V", 60, 80, "Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn",
             {"1": "SHUNT", "2": "CAP_MID"})
-    s.place("R1", "Device", "R", "22k", 75, 120, "Resistor_SMD:R_0603_1608Metric",
+    s.place("C10", "Device", "C_Polarized", "22000uF 63V", 30, 115, "Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn",
+            {"1": "HOT", "2": "CAP_MID2"})
+    s.place("C11", "Device", "C_Polarized", "22000uF 63V", 60, 115, "Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn",
+            {"1": "SHUNT", "2": "CAP_MID2"})
+    s.place("R1", "Device", "R", "22k", 95, 80, "Resistor_SMD:R_0603_1608Metric",
             {"1": "SHUNT", "2": "COLD"}, lcsc="C31850")
-    s.place("U1", "xlr", "AQY212S", "AQY212SZ", 100, 120, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
-            {"1": "LED_A", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C2152211")
+    s.place("U1", "xlr", "AQY212G2S", "AQY212G2S", 135, 75, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
+            {"1": "LED_A", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
+    s.place("U5", "xlr", "AQY212G2S", "AQY212G2S", 135, 110, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
+            {"1": "LED_A2", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
 
-    # Phantom tap, equal on pin 2 and pin 3.
-    s.place("D1", "Diode", "1N4148W", "1N4148W", 30, 160, "Diode_SMD:D_SOD-123",
+    # Phantom tap and regulator, top right.
+    s.place("D1", "Diode", "1N4148W", "1N4148W", 200, 40, "Diode_SMD:D_SOD-123",
             {"2": "HOT", "1": "TAP2"}, lcsc="C81598")
-    s.place("D2", "Diode", "1N4148W", "1N4148W", 50, 160, "Diode_SMD:D_SOD-123",
+    s.place("D2", "Diode", "1N4148W", "1N4148W", 230, 40, "Diode_SMD:D_SOD-123",
             {"2": "COLD", "1": "TAP3"}, lcsc="C81598")
-    s.place("R2", "Device", "R", "6.8k", 70, 160, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R2", "Device", "R", "6.8k", 260, 40, "Resistor_SMD:R_0603_1608Metric",
             {"1": "TAP2", "2": "PH_LOAD"}, lcsc="C23212")
-    s.place("R3", "Device", "R", "6.8k", 85, 160, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R3", "Device", "R", "6.8k", 290, 40, "Resistor_SMD:R_0603_1608Metric",
             {"1": "TAP3", "2": "PH_LOAD"}, lcsc="C23212")
-    s.place("D3", "Diode", "1N4148W", "1N4148W", 30, 180, "Diode_SMD:D_SOD-123",
+    s.place("D3", "Diode", "1N4148W", "1N4148W", 200, 70, "Diode_SMD:D_SOD-123",
             {"2": "HOT", "1": "BIAS2"}, lcsc="C81598")
-    s.place("D4", "Diode", "1N4148W", "1N4148W", 50, 180, "Diode_SMD:D_SOD-123",
+    s.place("D4", "Diode", "1N4148W", "1N4148W", 230, 70, "Diode_SMD:D_SOD-123",
             {"2": "COLD", "1": "BIAS3"}, lcsc="C81598")
-    s.place("R4", "Device", "R", "68k", 70, 180, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R4", "Device", "R", "68k", 260, 70, "Resistor_SMD:R_0603_1608Metric",
             {"1": "BIAS2", "2": "PH_BIAS"}, lcsc="C23231")
-    s.place("R5", "Device", "R", "68k", 85, 180, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R5", "Device", "R", "68k", 290, 70, "Resistor_SMD:R_0603_1608Metric",
             {"1": "BIAS3", "2": "PH_BIAS"}, lcsc="C23231")
-    s.place("R6", "Device", "R", "10k", 105, 180, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R6", "Device", "R", "10k", 320, 70, "Resistor_SMD:R_0603_1608Metric",
             {"1": "PH_BIAS", "2": "Q1_B"}, lcsc="C25804")
-    s.place("D5", "Diode", "BZX84Cxx", "BZX84-C8V2", 125, 180, "Package_TO_SOT_SMD:SOT-23",
+    s.place("D5", "Diode", "BZX84Cxx", "BZX84-C8V2", 350, 70, "Package_TO_SOT_SMD:SOT-23",
             {"3": "Q1_B", "1": "GND"}, lcsc="C550965")
-    s.place("Q1", "Transistor_BJT", "MMBTA42", "MMBTA42", 145, 170, "Package_TO_SOT_SMD:SOT-23",
+    s.place("Q1", "Transistor_BJT", "MMBTA42", "MMBTA42", 385, 60, "Package_TO_SOT_SMD:SOT-23",
             {"1": "Q1_B", "2": "Q1_E", "3": "PH_LOAD"}, lcsc="C713680")
-    # Reverse-VBE clamp: when DC holds the emitter above the base, D6 and R7
-    # pull the base up and the 8.2 V zener takes the current.
-    s.place("D6", "Diode", "1N4148W", "1N4148W", 165, 180, "Diode_SMD:D_SOD-123",
+    s.place("D6", "Diode", "1N4148W", "1N4148W", 320, 100, "Diode_SMD:D_SOD-123",
             {"2": "Q1_E", "1": "PROT"}, lcsc="C81598")
-    s.place("R7", "Device", "R", "1k", 185, 180, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R7", "Device", "R", "1k", 350, 100, "Resistor_SMD:R_0603_1608Metric",
             {"1": "PROT", "2": "Q1_B"}, lcsc="C21190")
-
-    s.place("R8", "Device", "R", "100", 145, 198.12, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R8", "Device", "R", "100", 385, 100, "Resistor_SMD:R_0603_1608Metric",
             {"1": "Q1_E", "2": "PRE"}, lcsc="C22775")
-    s.place("D7", "Diode", "SS14", "SS14", 40, 210, "Diode_SMD:D_SMA",
-            {"2": "DC_IN", "1": "PRE"}, lcsc="C2480")
-    s.place("D8", "Diode", "BZX84Cxx", "BZX84-C15", 70, 210, "Package_TO_SOT_SMD:SOT-23",
-            {"3": "PRE", "1": "GND"}, lcsc="C550937")
-    s.place("C3", "Device", "C", "10uF", 90, 210, "Capacitor_SMD:C_0805_2012Metric",
+
+    s.place("J4", "Connector", "Barrel_Jack", "DC_9-12V", 200, 135, "Connector_BarrelJack:BarrelJack_Horizontal",
+            {"1": "DC_IN", "2": "GND"})
+    s.place("D7", "Diode", "SS14", "SS14", 240, 135, "Diode_SMD:D_SMA",
+            {"2": "DC_IN", "1": "DC_LIM"}, lcsc="C2480")
+    s.place("R17", "Device", "R", "82", 275, 135, "Resistor_SMD:R_1206_3216Metric",
+            {"1": "DC_LIM", "2": "PRE"}, lcsc="C488989")
+    s.place("D8", "Diode", "BZX84Cxx", "BZX84-C13", 310, 135, "Package_TO_SOT_SMD:SOT-23",
+            {"3": "PRE", "1": "GND"}, lcsc="C550936")
+    s.place("C3", "Device", "C", "10uF", 345, 135, "Capacitor_SMD:C_0805_2012Metric",
             {"1": "PRE", "2": "GND"}, lcsc="C15850")
-    s.place("U2", "Regulator_Linear", "MCP1703Ax-500xxTT", "MCP1703T-5002", 120, 210, "Package_TO_SOT_SMD:SOT-23",
+    s.place("U2", "Regulator_Linear", "MCP1703Ax-500xxTT", "MCP1703T-5002", 385, 135, "Package_TO_SOT_SMD:SOT-23",
             {"1": "GND", "2": "+5V", "3": "PRE"}, lcsc="C50754")
-    s.place("C4", "Device", "C", "10uF", 145, 215.9, "Capacitor_SMD:C_0805_2012Metric",
+    s.place("C4", "Device", "C", "10uF", 425, 135, "Capacitor_SMD:C_0805_2012Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C15850")
-    s.place("C5", "Device", "C", "100nF", 160, 215.9, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C5", "Device", "C", "100nF", 455, 135, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C14663")
 
-    # Logic
-    s.place("R9", "Device", "R", "10k", 30, 240, "Resistor_SMD:R_0603_1608Metric",
+    # Footswitch, mode, and logic, lower left.
+    s.place("J3", "Connector_Audio", "AudioJack3", "FOOTSW_1/4_TRS", 35, 175, "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal",
+            {"T": "FSW_TIP", "S": "GND", "R": "GND"})
+    s.place("SW1", "Switch", "SW_SPDT", "MODE", 85, 175, "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q",
+            {"1": "+5V", "2": "MODE", "3": "GND"})
+    s.place("R9", "Device", "R", "10k", 130, 175, "Resistor_SMD:R_0603_1608Metric",
             {"1": "+5V", "2": "FSW_TIP"}, lcsc="C25804")
-    s.place("R10", "Device", "R", "10k", 50, 240, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R10", "Device", "R", "10k", 160, 175, "Resistor_SMD:R_0603_1608Metric",
             {"1": "FSW_TIP", "2": "FSW_DB"}, lcsc="C25804")
-    s.place("C6", "Device", "C", "100nF", 65, 240, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C6", "Device", "C", "100nF", 190, 175, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "FSW_DB", "2": "GND"}, lcsc="C14663")
-    s.place("R11", "Device", "R", "100k", 85, 240, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R11", "Device", "R", "100k", 220, 175, "Resistor_SMD:R_0603_1608Metric",
             {"1": "MODE", "2": "GND"}, lcsc="C25803")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 110, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+
+    s.place("U3", "74xx", "74HC14", "74HC14D", 35, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"1": "FSW_DB", "2": "PRESSED"}, unit=1, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 140, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 75, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"3": "GND"}, unit=2, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 165, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 110, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"5": "GND"}, unit=3, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 185, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 145, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"9": "GND"}, unit=4, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 205, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 180, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"11": "GND"}, unit=5, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 225, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 215, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"13": "GND"}, unit=6, lcsc="C5605")
-    s.place("U3", "74xx", "74HC14", "74HC14D", 250, 245, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U3", "74xx", "74HC14", "74HC14D", 255, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"14": "+5V", "7": "GND"}, unit=7, lcsc="C5605")
-    s.place("C7", "Device", "C", "100nF", 270, 245, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C7", "Device", "C", "100nF", 295, 220, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C14663")
 
-    s.place("U4", "74xx", "74HC86", "74HC86D", 110, 275, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U4", "74xx", "74HC86", "74HC86D", 35, 265, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"1": "MODE", "2": "PRESSED", "3": "MUTE_REQ"}, unit=1, lcsc="C5955")
-    s.place("U4", "74xx", "74HC86", "74HC86D", 145, 275, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U4", "74xx", "74HC86", "74HC86D", 80, 265, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"4": "GND", "5": "GND"}, unit=2, lcsc="C5955")
-    s.place("U4", "74xx", "74HC86", "74HC86D", 170, 275, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U4", "74xx", "74HC86", "74HC86D", 120, 265, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"9": "GND", "10": "GND"}, unit=3, lcsc="C5955")
-    s.place("U4", "74xx", "74HC86", "74HC86D", 195, 275, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U4", "74xx", "74HC86", "74HC86D", 160, 265, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"12": "GND", "13": "GND"}, unit=4, lcsc="C5955")
-    s.place("U4", "74xx", "74HC86", "74HC86D", 220, 275, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    s.place("U4", "74xx", "74HC86", "74HC86D", 205, 265, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"14": "+5V", "7": "GND"}, unit=5, lcsc="C5955")
-    s.place("C8", "Device", "C", "100nF", 245, 275, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C8", "Device", "C", "100nF", 250, 265, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C14663")
 
-    # Soft ramp and PhotoMOS LED driver. Recommended LED current is 5 mA.
-    s.place("R12", "Device", "R", "47k", 320, 120, "Resistor_SMD:R_0603_1608Metric",
+    # Darlington follower keeps the RC ramp unloaded. Each PhotoMOS LED has its own 220 ohm.
+    s.place("R12", "Device", "R", "47k", 330, 185, "Resistor_SMD:R_0603_1608Metric",
             {"1": "MUTE_REQ", "2": "RAMP"}, lcsc="C25819")
-    s.place("C9", "Device", "C", "1uF", 340, 120, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C9", "Device", "C", "1uF", 360, 185, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "RAMP", "2": "GND"}, lcsc="C15849")
-    s.place("R13", "Device", "R", "10k", 360, 120, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "RAMP", "2": "Q2_B"}, lcsc="C25804")
-    s.place("Q2", "Transistor_BJT", "MMBT3904", "MMBT3904", 385, 120, "Package_TO_SOT_SMD:SOT-23",
-            {"1": "Q2_B", "2": "Q2_E", "3": "+5V"}, lcsc="C20526")
-    s.place("R14", "Device", "R", "560", 410, 120, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "Q2_E", "2": "LED_A"}, lcsc="C23204")
-
-    s.place("R15", "Device", "R", "1k", 440, 120, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R13", "Device", "R", "1k", 390, 185, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "RAMP", "2": "Q3_B"}, lcsc="C21190")
+    s.place("Q3", "Transistor_BJT", "MMBT3904", "MMBT3904", 425, 185, "Package_TO_SOT_SMD:SOT-23",
+            {"1": "Q3_B", "2": "Q3_E", "3": "+5V"}, lcsc="C20526")
+    s.place("Q2", "Transistor_BJT", "MMBT3904", "MMBT3904", 465, 185, "Package_TO_SOT_SMD:SOT-23",
+            {"1": "Q3_E", "2": "LED_DRV", "3": "+5V"}, lcsc="C20526")
+    s.place("R14", "Device", "R", "220", 330, 230, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "LED_DRV", "2": "LED_A"}, lcsc="C107696")
+    s.place("R18", "Device", "R", "220", 365, 230, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "LED_DRV", "2": "LED_A2"}, lcsc="C107696")
+    s.place("R15", "Device", "R", "1k", 405, 230, "Resistor_SMD:R_0603_1608Metric",
             {"1": "+5V", "2": "PWR_LED"}, lcsc="C21190")
-    s.place("D9", "Device", "LED", "GREEN", 460, 120, "LED_SMD:LED_0603_1608Metric",
+    s.place("D9", "Device", "LED", "GREEN", 440, 230, "LED_SMD:LED_0603_1608Metric",
             {"2": "PWR_LED", "1": "GND"}, lcsc="C72043")
-    s.place("R16", "Device", "R", "1k", 485, 120, "Resistor_SMD:R_0603_1608Metric",
+    s.place("R16", "Device", "R", "1k", 475, 230, "Resistor_SMD:R_0603_1608Metric",
             {"1": "MUTE_REQ", "2": "MUTE_LED"}, lcsc="C21190")
-    s.place("D10", "Device", "LED", "RED", 505, 120, "LED_SMD:LED_0603_1608Metric",
+    s.place("D10", "Device", "LED", "RED", 510, 230, "LED_SMD:LED_0603_1608Metric",
             {"2": "MUTE_LED", "1": "GND"}, lcsc="C2286")
 
-    s.place("#FLG1", "power", "PWR_FLAG", "PWR_FLAG", 250, 40, "", {"1": "GND"}, in_bom=False, on_board=False)
-    s.place("#FLG3", "power", "PWR_FLAG", "PWR_FLAG", 280, 40, "", {"1": "PRE"}, in_bom=False, on_board=False)
-    s.place("#PWR1", "power", "GND", "GND", 250, 55, "", {"1": "GND"}, in_bom=False, on_board=False)
-    s.place("#PWR2", "power", "+5V", "+5V", 265, 55, "", {"1": "+5V"}, in_bom=False, on_board=False)
+    s.place("#FLG1", "power", "PWR_FLAG", "PWR_FLAG", 500, 40, "", {"1": "GND"}, in_bom=False, on_board=False)
+    s.place("#FLG3", "power", "PWR_FLAG", "PWR_FLAG", 530, 40, "", {"1": "PRE"}, in_bom=False, on_board=False)
+    s.place("#PWR1", "power", "GND", "GND", 500, 60, "", {"1": "GND"}, in_bom=False, on_board=False)
+    s.place("#PWR2", "power", "+5V", "+5V", 530, 60, "", {"1": "+5V"}, in_bom=False, on_board=False)
 
     for pin in ("4", "6", "8", "10", "12"):
         unit = {"4": 2, "6": 3, "8": 4, "10": 5, "12": 6}[pin]
@@ -461,11 +472,13 @@ def build() -> None:
     for pin, unit in (("6", 2), ("8", 3), ("11", 4)):
         s.no_connect("U4", unit, pin)
 
-    s.text("XLR mute: pins 2/3 stay DC-continuous. Mute shunts audio through C1/C2.", 20, 20, 2.0)
-    s.text("HOLD-PASS: SW1 to +5V. HOLD-MUTE: SW1 to GND. Footswitch is momentary, tip to sleeve.", 20, 24, 1.5)
-    s.text("Phantom tap is equal on pin 2 and pin 3. DC jack is 9-12 V, center positive.", 20, 28, 1.5)
+    s.text("XLR mute rev B. Pins 2 and 3 stay DC-continuous. Mute shunts audio through the capacitors.", 15, 12, 2.2)
+    s.text("AUDIO: J1 to J2 straight through. C1/C2 and C10/C11 are back-to-back pairs in parallel. U1 and U5 short SHUNT to COLD.", 15, 18, 1.6)
+    s.text("POWER: equal phantom tap, 8.2 V follower, DC jack through SS14 and 82 ohm. BZX84-C13 clamps PRE.", 195, 22, 1.6)
+    s.text("LOGIC: momentary footswitch, HOLD-PASS / HOLD-MUTE, 74HC14 debounce, 74HC86.", 15, 158, 1.6)
+    s.text("DRIVER: 47 ms ramp into a Darlington follower. Each AQY212G2S LED has 220 ohm. DC jack required while muted.", 320, 168, 1.6)
+    s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Footswitch tip to sleeve. DC 9-12 V, center positive.", 15, 290, 1.5)
 
-    # Custom PhotoMOS symbol lives in the project library, injected below.
     ROOT.mkdir(parents=True, exist_ok=True)
     s.write(ROOT / "xlr-mute-switch.kicad_sch")
     print("wrote schematic")

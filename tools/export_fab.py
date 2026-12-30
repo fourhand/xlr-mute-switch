@@ -16,7 +16,7 @@ SCH = ROOT / "hardware" / "xlr-mute-switch.kicad_sch"
 FAB = ROOT / "hardware" / "fab"
 GERBER = FAB / "gerber"
 
-THT = {"J1", "J2", "J3", "J4", "SW1", "C1", "C2", "H1", "H2", "H3", "H4"}
+THT = {"J1", "J2", "J3", "J4", "SW1", "C1", "C2", "C10", "C11", "H1", "H2", "H3", "H4"}
 
 
 def run(cmd: list[str]) -> None:
