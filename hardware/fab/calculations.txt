@@ -1,0 +1,29 @@
+MUTE DEPTH dB, worst case: Ron max 0.25 ohm, C -20%, ESR 0.011 ohm
+source_ohm       20       50      100     1000    10000    20000
+       150   -49.18   -53.50   -54.71   -55.20   -55.20   -55.20
+       200   -51.68   -56.00   -57.21   -57.69   -57.70   -57.70
+       300   -55.20   -59.51   -60.72   -61.21   -61.22   -61.22
+MUTE DEPTH dB, typical Ron 0.10 ohm, nominal C
+       150   -51.97   -58.31   -61.08   -62.60   -62.62   -62.62
+       200   -54.47   -60.81   -63.58   -65.10   -65.12   -65.12
+       300   -57.99   -64.33   -67.10   -68.62   -68.64   -68.64
+UNMUTED SHUNT with phantom taps conducting: 7915 ohm
+INSERTION LOSS dB
+  150 ohm mic, 1.5 kohm preamp, phantom taps: -0.148
+  200 ohm mic, 2 kohm preamp, phantom taps: -0.197
+  200 ohm mic, 2 kohm preamp, 22 kohm only: -0.071
+  150 ohm mic, 10 kohm preamp, phantom taps: -0.161
+LED CURRENT each PhotoMOS: typ 11.18 mA, min 7.58 mA, high 12.15 mA
+LED CURRENT both PhotoMOS: typ 22.36 mA, min 15.15 mA
+5V CURRENT muted typ 29.46 mA, unmuted idle 4.00 mA
+ZENER max at 5 mA and 85 C: 14.76 V
+  DC 9 V, load 30 mA: PRE 6.12 V, Iz 0.0 mA, Pz 0 mW
+  DC 12 V, load 30 mA: PRE 9.12 V, Iz 0.0 mA, Pz 0 mW
+  DC 12 V, load 5 mA: PRE 11.19 V, Iz 0.0 mA, Pz 0 mW
+  DC 15 V, load 5 mA: PRE 14.19 V, Iz 0.0 mA, Pz 0 mW
+  DC 18 V, load 5 mA: PRE 15.30 V, Iz 23.0 mA, Pz 352 mW
+BOARD 5V DEMAND muted 29.46 mA
+PHANTOM available to board, pins held at 9 V, dynamic mic 0 mA: 11.45 mA
+PHANTOM available to board, pins held at 9 V, condenser mic 4 mA: 7.45 mA
+PHANTOM current the muted board would draw from 5 V is the 5 V demand above;
+the phantom tap cannot supply the muted LED current, so the DC jack is required.

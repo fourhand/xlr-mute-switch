@@ -12,73 +12,81 @@ ROOT = Path("/agent/repos/xlr-mute-switch/hardware")
 NETLIST = Path("/tmp/sch.net")
 FP_ROOT = Path("/usr/share/kicad/footprints")
 
-BOARD_W = 176.0
-BOARD_H = 118.0
+BOARD_W = 220.0
+BOARD_H = 150.0
 
 # ref: (footprint, x, y, rotation_deg)
 # Connector noses face the board edge: female XLR left, male XLR right,
 # footswitch and DC jack on the bottom edge.
+# Snap-in cans are 35 mm diameter. Origins sit so courtyards stay inside the outline.
 PLACEMENT = {
-    "J1": ("Connector_Audio:Jack_XLR_Neutrik_NC3FAH_Horizontal", 19.2, 36.0, 180),
-    "J2": ("Connector_Audio:Jack_XLR_Neutrik_NC3MAH_Horizontal", 152.6, 40.0, 90),
-    "J3": ("Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal", 32.0, 97.4, 0),
-    "J4": ("Connector_BarrelJack:BarrelJack_Horizontal", 78.0, 102.8, 90),
-    "SW1": ("Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q", 118.0, 10.0, 0),
-    "C1": ("Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", 42.0, 22.0, 0),
-    "C2": ("Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", 42.0, 40.0, 0),
-    "U1": ("Package_SO:SO-4_4.4x4.3mm_P2.54mm", 68.0, 24.0, 0),
-    "R1": ("Resistor_SMD:R_0603_1608Metric", 68.0, 32.0, 0),
-    "D1": ("Diode_SMD:D_SOD-123", 40.0, 56.0, 0),
-    "D2": ("Diode_SMD:D_SOD-123", 52.0, 56.0, 0),
-    "D3": ("Diode_SMD:D_SOD-123", 64.0, 56.0, 0),
-    "D4": ("Diode_SMD:D_SOD-123", 76.0, 56.0, 0),
-    "R2": ("Resistor_SMD:R_0603_1608Metric", 40.0, 64.0, 90),
-    "R3": ("Resistor_SMD:R_0603_1608Metric", 52.0, 64.0, 90),
-    "R4": ("Resistor_SMD:R_0603_1608Metric", 64.0, 64.0, 90),
-    "R5": ("Resistor_SMD:R_0603_1608Metric", 84.0, 48.0, 90),
-    "R6": ("Resistor_SMD:R_0603_1608Metric", 90.0, 56.0, 0),
-    "D5": ("Package_TO_SOT_SMD:SOT-23", 102.0, 56.0, 0),
-    "Q1": ("Package_TO_SOT_SMD:SOT-23", 114.0, 56.0, 0),
-    "D6": ("Diode_SMD:D_SOD-123", 126.0, 52.0, 0),
-    "R7": ("Resistor_SMD:R_0603_1608Metric", 126.0, 60.0, 0),
-    "R8": ("Resistor_SMD:R_0603_1608Metric", 100.0, 62.0, 0),
-    "D7": ("Diode_SMD:D_SMA", 78.0, 86.0, 90),
-    "D8": ("Package_TO_SOT_SMD:SOT-23", 94.0, 78.0, 0),
-    "C3": ("Capacitor_SMD:C_0805_2012Metric", 106.0, 78.0, 0),
-    "U2": ("Package_TO_SOT_SMD:SOT-23", 118.0, 78.0, 0),
-    "C4": ("Capacitor_SMD:C_0805_2012Metric", 130.0, 78.0, 0),
-    "C5": ("Capacitor_SMD:C_0603_1608Metric", 140.0, 78.0, 0),
-    "R9": ("Resistor_SMD:R_0603_1608Metric", 40.0, 74.0, 0),
-    "R10": ("Resistor_SMD:R_0603_1608Metric", 52.0, 74.0, 0),
-    "C6": ("Capacitor_SMD:C_0603_1608Metric", 62.0, 74.0, 0),
-    "R11": ("Resistor_SMD:R_0603_1608Metric", 108.0, 18.0, 0),
-    "U3": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", 78.0, 68.0, 0),
-    "C7": ("Capacitor_SMD:C_0603_1608Metric", 92.0, 68.0, 90),
-    "U4": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", 112.0, 68.0, 0),
-    "C8": ("Capacitor_SMD:C_0603_1608Metric", 126.0, 68.0, 90),
-    "R12": ("Resistor_SMD:R_0603_1608Metric", 138.0, 52.0, 0),
-    "C9": ("Capacitor_SMD:C_0603_1608Metric", 148.0, 52.0, 0),
-    "R13": ("Resistor_SMD:R_0603_1608Metric", 138.0, 60.0, 0),
-    "Q2": ("Package_TO_SOT_SMD:SOT-23", 150.0, 60.0, 0),
-    "R14": ("Resistor_SMD:R_0603_1608Metric", 150.0, 68.0, 0),
-    "R15": ("Resistor_SMD:R_0603_1608Metric", 138.0, 86.0, 0),
-    "D9": ("LED_SMD:LED_0603_1608Metric", 148.0, 86.0, 0),
-    "R16": ("Resistor_SMD:R_0603_1608Metric", 138.0, 94.0, 0),
-    "D10": ("LED_SMD:LED_0603_1608Metric", 148.0, 94.0, 0),
+    "J1": ("Connector_Audio:Jack_XLR_Neutrik_NC3FAH_Horizontal", 20.0, 36.0, 180),
+    "J2": ("Connector_Audio:Jack_XLR_Neutrik_NC3MAH_Horizontal", 196.0, 40.0, 90),
+    "J3": ("Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal", 36.0, 128.0, 0),
+    "J4": ("Connector_BarrelJack:BarrelJack_Horizontal", 78.0, 132.0, 90),
+    "SW1": ("Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q", 110.0, 10.0, 0),
+    "C1": ("Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn", 58.0, 42.0, 0),
+    "C2": ("Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn", 104.0, 42.0, 0),
+    "C10": ("Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn", 58.0, 86.0, 0),
+    "C11": ("Capacitor_THT:CP_Radial_D35.0mm_P10.00mm_SnapIn", 104.0, 86.0, 0),
+    "U1": ("Package_SO:SO-4_4.4x4.3mm_P2.54mm", 140.0, 28.0, 0),
+    "U5": ("Package_SO:SO-4_4.4x4.3mm_P2.54mm", 156.0, 28.0, 0),
+    "R1": ("Resistor_SMD:R_0603_1608Metric", 140.0, 38.0, 0),
+    "D1": ("Diode_SMD:D_SOD-123", 132.0, 50.0, 0),
+    "D2": ("Diode_SMD:D_SOD-123", 144.0, 50.0, 0),
+    "D3": ("Diode_SMD:D_SOD-123", 156.0, 50.0, 0),
+    "D4": ("Diode_SMD:D_SOD-123", 168.0, 50.0, 0),
+    "R2": ("Resistor_SMD:R_0603_1608Metric", 132.0, 58.0, 90),
+    "R3": ("Resistor_SMD:R_0603_1608Metric", 144.0, 58.0, 90),
+    "R4": ("Resistor_SMD:R_0603_1608Metric", 156.0, 58.0, 90),
+    "R5": ("Resistor_SMD:R_0603_1608Metric", 168.0, 58.0, 90),
+    "R6": ("Resistor_SMD:R_0603_1608Metric", 132.0, 68.0, 0),
+    "D5": ("Package_TO_SOT_SMD:SOT-23", 144.0, 68.0, 0),
+    "Q1": ("Package_TO_SOT_SMD:SOT-23", 156.0, 68.0, 0),
+    "D6": ("Diode_SMD:D_SOD-123", 168.0, 66.0, 0),
+    "R7": ("Resistor_SMD:R_0603_1608Metric", 168.0, 74.0, 0),
+    "R8": ("Resistor_SMD:R_0603_1608Metric", 144.0, 78.0, 0),
+    "D7": ("Diode_SMD:D_SMA", 96.0, 118.0, 90),
+    "R17": ("Resistor_SMD:R_1206_3216Metric", 110.0, 118.0, 0),
+    "D8": ("Package_TO_SOT_SMD:SOT-23", 124.0, 118.0, 0),
+    "C3": ("Capacitor_SMD:C_0805_2012Metric", 136.0, 118.0, 0),
+    "U2": ("Package_TO_SOT_SMD:SOT-23", 148.0, 118.0, 0),
+    "C4": ("Capacitor_SMD:C_0805_2012Metric", 160.0, 118.0, 0),
+    "C5": ("Capacitor_SMD:C_0603_1608Metric", 170.0, 118.0, 0),
+    "R9": ("Resistor_SMD:R_0603_1608Metric", 132.0, 90.0, 0),
+    "R10": ("Resistor_SMD:R_0603_1608Metric", 144.0, 90.0, 0),
+    "C6": ("Capacitor_SMD:C_0603_1608Metric", 156.0, 90.0, 0),
+    "R11": ("Resistor_SMD:R_0603_1608Metric", 132.0, 18.0, 0),
+    "U3": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", 140.0, 100.0, 0),
+    "C7": ("Capacitor_SMD:C_0603_1608Metric", 154.0, 100.0, 90),
+    "U4": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", 172.0, 100.0, 0),
+    "C8": ("Capacitor_SMD:C_0603_1608Metric", 186.0, 100.0, 90),
+    "R12": ("Resistor_SMD:R_0603_1608Metric", 184.0, 68.0, 0),
+    "C9": ("Capacitor_SMD:C_0603_1608Metric", 194.0, 68.0, 0),
+    "R13": ("Resistor_SMD:R_0603_1608Metric", 184.0, 76.0, 0),
+    "Q3": ("Package_TO_SOT_SMD:SOT-23", 196.0, 76.0, 0),
+    "Q2": ("Package_TO_SOT_SMD:SOT-23", 184.0, 86.0, 0),
+    "R14": ("Resistor_SMD:R_0603_1608Metric", 196.0, 86.0, 0),
+    "R18": ("Resistor_SMD:R_0603_1608Metric", 184.0, 94.0, 0),
+    "R15": ("Resistor_SMD:R_0603_1608Metric", 196.0, 118.0, 0),
+    "D9": ("LED_SMD:LED_0603_1608Metric", 196.0, 126.0, 0),
+    "R16": ("Resistor_SMD:R_0603_1608Metric", 184.0, 126.0, 0),
+    "D10": ("LED_SMD:LED_0603_1608Metric", 184.0, 134.0, 0),
 }
 
 SILK = [
-    ("XLR IN", 6.0, 8.0, 1.6),
-    ("XLR OUT", 148.0, 8.0, 1.6),
-    ("1 SHIELD  2 HOT  3 COLD", 48.0, 8.0, 1.2),
-    ("FOOT SW", 22.0, 78.0, 1.3),
-    ("DC 9-12V", 70.0, 92.0, 1.3),
-    ("HOLD-PASS", 96.0, 16.5, 1.1),
-    ("HOLD-MUTE", 124.0, 16.5, 1.1),
-    ("PWR", 156.0, 86.0, 1.0),
-    ("MUTE", 156.0, 94.0, 1.0),
-    ("C1 C2 2200uF", 34.0, 50.0, 1.0),
-    ("XLR MUTE REV A", 100.0, 112.0, 1.4),
+    ("XLR IN", 8.0, 14.0, 1.6),
+    ("XLR OUT", 188.0, 8.0, 1.6),
+    ("1 SHIELD  2 HOT  3 COLD", 70.0, 8.0, 1.2),
+    ("FOOT SW", 24.0, 112.0, 1.3),
+    ("DC 9-12V", 68.0, 118.0, 1.3),
+    ("HOLD-PASS", 88.0, 16.5, 1.1),
+    ("HOLD-MUTE", 116.0, 16.5, 1.1),
+    ("PWR", 204.0, 126.0, 1.0),
+    ("MUTE", 192.0, 134.0, 1.0),
+    ("C1 C2 C10 C11 22000uF 63V", 48.0, 112.0, 1.0),
+    ("DC JACK REQUIRED FOR MUTE", 118.0, 142.0, 1.2),
+    ("XLR MUTE REV B", 150.0, 142.0, 1.4),
 ]
 
 
@@ -86,14 +94,20 @@ def mm(x: float) -> int:
     return pcbnew.FromMM(x)
 
 
-def parse_netlist(path: Path) -> tuple[dict[str, str], dict[tuple[str, str], str]]:
+def parse_netlist(path: Path) -> tuple[dict[str, str], dict[tuple[str, str], str], dict[str, str], dict[str, str]]:
     text = path.read_text()
     footprints = {}
+    lcsc = {}
+    values = {}
     for m in re.finditer(
-        r'\(comp \(ref "([^"]+)"\)[\s\S]*?\(footprint "([^"]*)"\)',
+        r'\(comp \(ref "([^"]+)"\)\s+\(value "([^"]*)"\)[\s\S]*?\(footprint "([^"]*)"\)([\s\S]*?)(?=\n    \(comp |\n  \(libparts|\n  \(libraries)',
         text,
     ):
-        footprints[m.group(1)] = m.group(2)
+        footprints[m.group(1)] = m.group(3)
+        values[m.group(1)] = m.group(2)
+        field = re.search(r'\(field \(name "LCSC"\) "([^"]*)"\)', m.group(4))
+        if field and field.group(1):
+            lcsc[m.group(1)] = field.group(1)
     pads: dict[tuple[str, str], str] = {}
     for m in re.finditer(
         r'\(net \(code "?\d+"?\) \(name "([^"]+)"\)([\s\S]*?)(?=\n    \(net |\n  \)\n)',
@@ -108,7 +122,7 @@ def parse_netlist(path: Path) -> tuple[dict[str, str], dict[tuple[str, str], str
     pads[("J3", "TN")] = pads[("J3", "T")]
     pads[("J3", "RN")] = "GND"
     pads[("J3", "SN")] = "GND"
-    return footprints, pads
+    return footprints, pads, lcsc, values
 
 
 def load_fp(fp_id: str) -> pcbnew.FOOTPRINT:
@@ -185,7 +199,7 @@ def check_placement(board: pcbnew.BOARD) -> None:
 
 
 def build() -> pcbnew.BOARD:
-    footprints, pad_nets = parse_netlist(NETLIST)
+    footprints, pad_nets, lcsc, values = parse_netlist(NETLIST)
     board = pcbnew.BOARD()
     board.SetCopperLayerCount(2)
     settings = board.GetDesignSettings()
@@ -214,10 +228,14 @@ def build() -> pcbnew.BOARD:
             raise RuntimeError(f"{ref} footprint mismatch: {expected} vs {fp_id}")
         fp = load_fp(fp_id)
         fp.SetReference(ref)
+        fp.SetValue(values.get(ref, fp.GetValue()))
         fp.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         fp.Value().SetVisible(False)
         fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         fp.SetOrientationDegrees(rot)
+        if ref in lcsc:
+            fp.SetField("LCSC", lcsc[ref])
+            fp.GetFieldByName("LCSC").SetVisible(False)
         board.Add(fp)
         for pad in fp.Pads():
             net = pad_nets.get((ref, pad.GetNumber()))
