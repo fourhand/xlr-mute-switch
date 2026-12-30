@@ -1,0 +1,20 @@
+ERC report (2026-12-30T12:38:24+0000, Encoding UTF8)
+
+***** Sheet /
+[lib_symbol_issues]: Symbol '1N4148W' has been modified in library 'Diode'
+    ; warning
+    @(30.4800 mm, 160.0200 mm): Symbol D1 [1N4148W]
+[lib_symbol_issues]: Symbol '1N4148W' has been modified in library 'Diode'
+    ; warning
+    @(50.8000 mm, 180.3400 mm): Symbol D4 [1N4148W]
+[lib_symbol_issues]: Symbol '1N4148W' has been modified in library 'Diode'
+    ; warning
+    @(30.4800 mm, 180.3400 mm): Symbol D3 [1N4148W]
+[lib_symbol_issues]: Symbol '1N4148W' has been modified in library 'Diode'
+    ; warning
+    @(50.8000 mm, 160.0200 mm): Symbol D2 [1N4148W]
+[lib_symbol_issues]: Symbol '1N4148W' has been modified in library 'Diode'
+    ; warning
+    @(165.1000 mm, 180.3400 mm): Symbol D6 [1N4148W]
+
+ ** ERC messages: 5  Errors 0  Warnings 5
