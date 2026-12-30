@@ -131,6 +131,7 @@ def main() -> None:
             f"Iz {iz*1000:.1f} mA, Pz {vz*iz*1000:.0f} mW"
         )
 
+    print("DC JACK: center negative. Pin 1 center is GND, pin 2 sleeve is positive. SS14 blocks a center-positive adapter.")
     print(f"BOARD 5V DEMAND muted {i_5v_muted*1000:.2f} mA, supplied by the DC jack")
     print("BOARD PHANTOM CURRENT: 0.00 mA. Pins 2 and 3 are not tapped.")
     print("Mixer phantom passes straight through pin 2 and pin 3. Mute does not open that DC path.")

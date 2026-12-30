@@ -48,7 +48,7 @@ def main() -> None:
         "-do", str(SES),
         "-mp", "8",
         "-mt", "1",
-    ], timeout=180)
+    ], timeout=600)
     if not SES.exists():
         raise RuntimeError("Freerouting did not write a SES file")
     board = pcbnew.LoadBoard(str(BOARD))

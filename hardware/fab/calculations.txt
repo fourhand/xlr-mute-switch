@@ -24,6 +24,7 @@ ZENER max at 5 mA and 85 C: 14.76 V
   DC 12 V, load 5 mA: PRE 11.19 V, Iz 0.0 mA, Pz 0 mW
   DC 15 V, load 5 mA: PRE 14.19 V, Iz 0.0 mA, Pz 0 mW
   DC 18 V, load 5 mA: PRE 15.30 V, Iz 23.0 mA, Pz 352 mW
+DC JACK: center negative. Pin 1 center is GND, pin 2 sleeve is positive. SS14 blocks a center-positive adapter.
 BOARD 5V DEMAND muted 29.46 mA, supplied by the DC jack
 BOARD PHANTOM CURRENT: 0.00 mA. Pins 2 and 3 are not tapped.
 Mixer phantom passes straight through pin 2 and pin 3. Mute does not open that DC path.

@@ -347,8 +347,10 @@ def build() -> None:
             {"1": "LED_A2", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
 
     # DC jack supply only. Pins 2 and 3 stay wired through; the board does not tap phantom.
+    # Center-negative, like a guitar pedal. Pin 1 is the center (GND), pin 2 is the sleeve (positive).
+    # SS14 conducts only when the sleeve is positive. A center-positive adapter reverse-biases D7.
     s.place("J4", "Connector", "Barrel_Jack", "DC_9-12V", 200, 50, "Connector_BarrelJack:BarrelJack_Horizontal",
-            {"1": "DC_IN", "2": "GND"})
+            {"1": "GND", "2": "DC_IN"})
     s.place("D7", "Diode", "SS14", "SS14", 240, 50, "Diode_SMD:D_SMA",
             {"2": "DC_IN", "1": "DC_LIM"}, lcsc="C2480")
     s.place("R17", "Device", "R", "82", 275, 50, "Resistor_SMD:R_1206_3216Metric",
@@ -445,10 +447,10 @@ def build() -> None:
 
     s.text("XLR mute rev C. Pins 2 and 3 stay DC-continuous. Mute shunts audio through the capacitors.", 15, 12, 2.2)
     s.text("AUDIO: J1 to J2 straight through. C1/C2 and C10/C11 are back-to-back pairs in parallel. U1 and U5 short SHUNT to COLD.", 15, 18, 1.6)
-    s.text("POWER: DC jack through SS14 and 82 ohm. BZX84-C13 clamps PRE. Board does not draw phantom current.", 195, 22, 1.6)
+    s.text("POWER: center-negative DC jack. Pin 1 center is GND, pin 2 sleeve is positive. SS14, 82 ohm, BZX84-C13. No phantom current.", 195, 22, 1.6)
     s.text("LOGIC: momentary footswitch, HOLD-PASS / HOLD-MUTE, 74HC14 debounce, 74HC86.", 15, 158, 1.6)
     s.text("DRIVER: 47 ms ramp into a Darlington follower. Each AQY212G2S LED has 220 ohm. Board power is the DC jack.", 320, 168, 1.6)
-    s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Footswitch tip to sleeve. DC 9-12 V, center positive.", 15, 290, 1.5)
+    s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Momentary footswitch closes tip to sleeve while pressed. DC 9-12 V, center negative.", 15, 290, 1.5)
 
     ROOT.mkdir(parents=True, exist_ok=True)
     s.write(ROOT / "xlr-mute-switch.kicad_sch")
