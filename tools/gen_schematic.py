@@ -305,8 +305,8 @@ class Sch:
   (title_block
     (title "XLR Mute Switch")
     (date "2026-12-30")
-    (rev "B")
-    (comment 1 "Balanced shunt mute, phantom pass-through, 9-12 V DC required for mute")
+    (rev "C")
+    (comment 1 "Balanced shunt mute, phantom pass-through, DC jack powers the board")
   )
   (lib_symbols
 {lib_block}
@@ -346,51 +346,24 @@ def build() -> None:
     s.place("U5", "xlr", "AQY212G2S", "AQY212G2S", 135, 110, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
             {"1": "LED_A2", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
 
-    # Phantom tap and regulator, top right.
-    s.place("D1", "Diode", "1N4148W", "1N4148W", 200, 40, "Diode_SMD:D_SOD-123",
-            {"2": "HOT", "1": "TAP2"}, lcsc="C81598")
-    s.place("D2", "Diode", "1N4148W", "1N4148W", 230, 40, "Diode_SMD:D_SOD-123",
-            {"2": "COLD", "1": "TAP3"}, lcsc="C81598")
-    s.place("R2", "Device", "R", "6.8k", 260, 40, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "TAP2", "2": "PH_LOAD"}, lcsc="C23212")
-    s.place("R3", "Device", "R", "6.8k", 290, 40, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "TAP3", "2": "PH_LOAD"}, lcsc="C23212")
-    s.place("D3", "Diode", "1N4148W", "1N4148W", 200, 70, "Diode_SMD:D_SOD-123",
-            {"2": "HOT", "1": "BIAS2"}, lcsc="C81598")
-    s.place("D4", "Diode", "1N4148W", "1N4148W", 230, 70, "Diode_SMD:D_SOD-123",
-            {"2": "COLD", "1": "BIAS3"}, lcsc="C81598")
-    s.place("R4", "Device", "R", "68k", 260, 70, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "BIAS2", "2": "PH_BIAS"}, lcsc="C23231")
-    s.place("R5", "Device", "R", "68k", 290, 70, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "BIAS3", "2": "PH_BIAS"}, lcsc="C23231")
-    s.place("R6", "Device", "R", "10k", 320, 70, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "PH_BIAS", "2": "Q1_B"}, lcsc="C25804")
-    s.place("D5", "Diode", "BZX84Cxx", "BZX84-C8V2", 350, 70, "Package_TO_SOT_SMD:SOT-23",
-            {"3": "Q1_B", "1": "GND"}, lcsc="C550965")
-    s.place("Q1", "Transistor_BJT", "MMBTA42", "MMBTA42", 385, 60, "Package_TO_SOT_SMD:SOT-23",
-            {"1": "Q1_B", "2": "Q1_E", "3": "PH_LOAD"}, lcsc="C713680")
-    s.place("D6", "Diode", "1N4148W", "1N4148W", 320, 100, "Diode_SMD:D_SOD-123",
-            {"2": "Q1_E", "1": "PROT"}, lcsc="C81598")
-    s.place("R7", "Device", "R", "1k", 350, 100, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "PROT", "2": "Q1_B"}, lcsc="C21190")
-    s.place("R8", "Device", "R", "100", 385, 100, "Resistor_SMD:R_0603_1608Metric",
-            {"1": "Q1_E", "2": "PRE"}, lcsc="C22775")
-
-    s.place("J4", "Connector", "Barrel_Jack", "DC_9-12V", 200, 135, "Connector_BarrelJack:BarrelJack_Horizontal",
-            {"1": "DC_IN", "2": "GND"})
-    s.place("D7", "Diode", "SS14", "SS14", 240, 135, "Diode_SMD:D_SMA",
+    # DC jack supply only. Pins 2 and 3 stay wired through; the board does not tap phantom.
+    # Center-negative, like a guitar pedal. Pin 1 is the center (GND), pin 2 is the sleeve (positive).
+    # SS14 conducts only when the sleeve is positive. A center-positive adapter reverse-biases D7.
+    s.place("J4", "Connector", "Barrel_Jack", "DC_9-12V", 200, 50, "Connector_BarrelJack:BarrelJack_Horizontal",
+            {"1": "GND", "2": "DC_IN"})
+    s.place("D7", "Diode", "SS14", "SS14", 240, 50, "Diode_SMD:D_SMA",
             {"2": "DC_IN", "1": "DC_LIM"}, lcsc="C2480")
-    s.place("R17", "Device", "R", "82", 275, 135, "Resistor_SMD:R_1206_3216Metric",
+    s.place("R17", "Device", "R", "82", 275, 50, "Resistor_SMD:R_1206_3216Metric",
             {"1": "DC_LIM", "2": "PRE"}, lcsc="C488989")
-    s.place("D8", "Diode", "BZX84Cxx", "BZX84-C13", 310, 135, "Package_TO_SOT_SMD:SOT-23",
+    s.place("D8", "Diode", "BZX84Cxx", "BZX84-C13", 310, 50, "Package_TO_SOT_SMD:SOT-23",
             {"3": "PRE", "1": "GND"}, lcsc="C550936")
-    s.place("C3", "Device", "C", "10uF", 345, 135, "Capacitor_SMD:C_0805_2012Metric",
+    s.place("C3", "Device", "C", "10uF", 345, 50, "Capacitor_SMD:C_0805_2012Metric",
             {"1": "PRE", "2": "GND"}, lcsc="C15850")
-    s.place("U2", "Regulator_Linear", "MCP1703Ax-500xxTT", "MCP1703T-5002", 385, 135, "Package_TO_SOT_SMD:SOT-23",
+    s.place("U2", "Regulator_Linear", "MCP1703Ax-500xxTT", "MCP1703T-5002", 385, 50, "Package_TO_SOT_SMD:SOT-23",
             {"1": "GND", "2": "+5V", "3": "PRE"}, lcsc="C50754")
-    s.place("C4", "Device", "C", "10uF", 425, 135, "Capacitor_SMD:C_0805_2012Metric",
+    s.place("C4", "Device", "C", "10uF", 425, 50, "Capacitor_SMD:C_0805_2012Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C15850")
-    s.place("C5", "Device", "C", "100nF", 455, 135, "Capacitor_SMD:C_0603_1608Metric",
+    s.place("C5", "Device", "C", "100nF", 455, 50, "Capacitor_SMD:C_0603_1608Metric",
             {"1": "+5V", "2": "GND"}, lcsc="C14663")
 
     # Footswitch, mode, and logic, lower left.
@@ -472,12 +445,12 @@ def build() -> None:
     for pin, unit in (("6", 2), ("8", 3), ("11", 4)):
         s.no_connect("U4", unit, pin)
 
-    s.text("XLR mute rev B. Pins 2 and 3 stay DC-continuous. Mute shunts audio through the capacitors.", 15, 12, 2.2)
+    s.text("XLR mute rev C. Pins 2 and 3 stay DC-continuous. Mute shunts audio through the capacitors.", 15, 12, 2.2)
     s.text("AUDIO: J1 to J2 straight through. C1/C2 and C10/C11 are back-to-back pairs in parallel. U1 and U5 short SHUNT to COLD.", 15, 18, 1.6)
-    s.text("POWER: equal phantom tap, 8.2 V follower, DC jack through SS14 and 82 ohm. BZX84-C13 clamps PRE.", 195, 22, 1.6)
+    s.text("POWER: center-negative DC jack. Pin 1 center is GND, pin 2 sleeve is positive. SS14, 82 ohm, BZX84-C13. No phantom current.", 195, 22, 1.6)
     s.text("LOGIC: momentary footswitch, HOLD-PASS / HOLD-MUTE, 74HC14 debounce, 74HC86.", 15, 158, 1.6)
-    s.text("DRIVER: 47 ms ramp into a Darlington follower. Each AQY212G2S LED has 220 ohm. DC jack required while muted.", 320, 168, 1.6)
-    s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Footswitch tip to sleeve. DC 9-12 V, center positive.", 15, 290, 1.5)
+    s.text("DRIVER: 47 ms ramp into a Darlington follower. Each AQY212G2S LED has 220 ohm. Board power is the DC jack.", 320, 168, 1.6)
+    s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Momentary footswitch closes tip to sleeve while pressed. DC 9-12 V, center negative.", 15, 290, 1.5)
 
     ROOT.mkdir(parents=True, exist_ok=True)
     s.write(ROOT / "xlr-mute-switch.kicad_sch")

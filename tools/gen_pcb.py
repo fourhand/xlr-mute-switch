@@ -32,20 +32,6 @@ PLACEMENT = {
     "U1": ("Package_SO:SO-4_4.4x4.3mm_P2.54mm", 140.0, 28.0, 0),
     "U5": ("Package_SO:SO-4_4.4x4.3mm_P2.54mm", 156.0, 28.0, 0),
     "R1": ("Resistor_SMD:R_0603_1608Metric", 140.0, 38.0, 0),
-    "D1": ("Diode_SMD:D_SOD-123", 132.0, 50.0, 0),
-    "D2": ("Diode_SMD:D_SOD-123", 144.0, 50.0, 0),
-    "D3": ("Diode_SMD:D_SOD-123", 156.0, 50.0, 0),
-    "D4": ("Diode_SMD:D_SOD-123", 168.0, 50.0, 0),
-    "R2": ("Resistor_SMD:R_0603_1608Metric", 132.0, 58.0, 90),
-    "R3": ("Resistor_SMD:R_0603_1608Metric", 144.0, 58.0, 90),
-    "R4": ("Resistor_SMD:R_0603_1608Metric", 156.0, 58.0, 90),
-    "R5": ("Resistor_SMD:R_0603_1608Metric", 168.0, 58.0, 90),
-    "R6": ("Resistor_SMD:R_0603_1608Metric", 132.0, 68.0, 0),
-    "D5": ("Package_TO_SOT_SMD:SOT-23", 144.0, 68.0, 0),
-    "Q1": ("Package_TO_SOT_SMD:SOT-23", 156.0, 68.0, 0),
-    "D6": ("Diode_SMD:D_SOD-123", 168.0, 66.0, 0),
-    "R7": ("Resistor_SMD:R_0603_1608Metric", 168.0, 74.0, 0),
-    "R8": ("Resistor_SMD:R_0603_1608Metric", 144.0, 78.0, 0),
     "D7": ("Diode_SMD:D_SMA", 96.0, 118.0, 90),
     "R17": ("Resistor_SMD:R_1206_3216Metric", 110.0, 118.0, 0),
     "D8": ("Package_TO_SOT_SMD:SOT-23", 124.0, 118.0, 0),
@@ -79,14 +65,14 @@ SILK = [
     ("XLR OUT", 188.0, 8.0, 1.6),
     ("1 SHIELD  2 HOT  3 COLD", 70.0, 8.0, 1.2),
     ("FOOT SW", 24.0, 112.0, 1.3),
-    ("DC 9-12V", 68.0, 118.0, 1.3),
+    ("DC 9-12V CTR-", 62.0, 118.0, 1.2),
     ("HOLD-PASS", 88.0, 16.5, 1.1),
     ("HOLD-MUTE", 116.0, 16.5, 1.1),
     ("PWR", 204.0, 126.0, 1.0),
     ("MUTE", 192.0, 134.0, 1.0),
     ("C1 C2 C10 C11 22000uF 63V", 48.0, 112.0, 1.0),
-    ("DC JACK REQUIRED FOR MUTE", 118.0, 142.0, 1.2),
-    ("XLR MUTE REV B", 150.0, 142.0, 1.4),
+    ("DC 9-12V CENTER NEGATIVE", 112.0, 142.0, 1.2),
+    ("XLR MUTE REV C", 168.0, 142.0, 1.4),
 ]
 
 
@@ -158,6 +144,7 @@ def add_silk(board: pcbnew.BOARD) -> None:
 
 def add_hole(board: pcbnew.BOARD, ref: str, x: float, y: float) -> None:
     fp = load_fp("MountingHole:MountingHole_3.2mm_M3")
+    fp.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3"))
     fp.SetReference(ref)
     fp.SetValue("M3")
     fp.Reference().SetVisible(False)
@@ -227,6 +214,8 @@ def build() -> pcbnew.BOARD:
         if expected and expected != fp_id:
             raise RuntimeError(f"{ref} footprint mismatch: {expected} vs {fp_id}")
         fp = load_fp(fp_id)
+        lib_name, item_name = fp_id.split(":")
+        fp.SetFPID(pcbnew.LIB_ID(lib_name, item_name))
         fp.SetReference(ref)
         fp.SetValue(values.get(ref, fp.GetValue()))
         fp.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
