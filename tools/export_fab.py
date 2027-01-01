@@ -55,7 +55,12 @@ def main() -> None:
         value = fp.GetValue()
         footprint = fp.GetFPID().GetUniStringLibId()
         try:
-            lcsc = fp.GetFieldText("LCSC")
+            if hasattr(fp, "GetFieldText"):
+                lcsc = fp.GetFieldText("LCSC")
+            elif hasattr(fp, "HasProperty") and fp.HasProperty("LCSC"):
+                lcsc = fp.GetProperty("LCSC")
+            else:
+                lcsc = ""
         except Exception:
             lcsc = ""
         key = (value, footprint, lcsc)

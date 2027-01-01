@@ -58,6 +58,33 @@ PLACEMENT = {
     "D9": ("LED_SMD:LED_0603_1608Metric", 196.0, 126.0, 0),
     "R16": ("Resistor_SMD:R_0603_1608Metric", 184.0, 126.0, 0),
     "D10": ("LED_SMD:LED_0603_1608Metric", 184.0, 134.0, 0),
+    "R19": ("Resistor_SMD:R_0603_1608Metric", 148.0, 48.0, 0),
+    "R20": ("Resistor_SMD:R_0603_1608Metric", 156.0, 48.0, 0),
+    "C16": ("Capacitor_SMD:C_0805_2012Metric", 166.0, 48.0, 0),
+    "R21": ("Resistor_SMD:R_0603_1608Metric", 176.0, 48.0, 0),
+    "R22": ("Resistor_SMD:R_0603_1608Metric", 184.0, 48.0, 0),
+    "U6": ("Package_SO:VSSOP-10_3x3mm_P0.5mm", 168.0, 58.0, 0),
+    "C17": ("Capacitor_SMD:C_0603_1608Metric", 178.0, 58.0, 90),
+    "C18": ("Capacitor_SMD:C_0603_1608Metric", 148.0, 58.0, 0),
+    "R23": ("Resistor_SMD:R_0603_1608Metric", 148.0, 64.0, 0),
+    "R24": ("Resistor_SMD:R_0603_1608Metric", 156.0, 64.0, 0),
+    "R25": ("Resistor_SMD:R_0603_1608Metric", 164.0, 68.0, 0),
+    "C19": ("Capacitor_SMD:C_0603_1608Metric", 172.0, 68.0, 0),
+    "Q4": ("Package_TO_SOT_SMD:SOT-23", 190.0, 84.0, 0),
+    "R26": ("Resistor_SMD:R_0603_1608Metric", 192.0, 58.0, 0),
+    "R27": ("Resistor_SMD:R_0603_1608Metric", 192.0, 64.0, 0),
+    "C22": ("Capacitor_SMD:C_0603_1608Metric", 148.0, 74.0, 0),
+    "R28": ("Resistor_SMD:R_0603_1608Metric", 156.0, 74.0, 0),
+    "R29": ("Resistor_SMD:R_0603_1608Metric", 164.0, 74.0, 0),
+    "R30": ("Resistor_SMD:R_0603_1608Metric", 172.0, 78.0, 0),
+    "C23": ("Capacitor_SMD:C_0603_1608Metric", 180.0, 78.0, 0),
+    "Q5": ("Package_TO_SOT_SMD:SOT-23", 192.0, 74.0, 0),
+    "R31": ("Resistor_SMD:R_0603_1608Metric", 204.0, 58.0, 0),
+    "R32": ("Resistor_SMD:R_0603_1608Metric", 204.0, 64.0, 0),
+    "C20": ("Capacitor_SMD:CP_Elec_10x10.5", 150.0, 128.0, 0),
+    "C21": ("Capacitor_SMD:CP_Elec_10x10.5", 166.0, 128.0, 0),
+    "C24": ("Capacitor_SMD:CP_Elec_10x10.5", 150.0, 142.0, 0),
+    "C25": ("Capacitor_SMD:CP_Elec_10x10.5", 166.0, 142.0, 0),
 }
 
 SILK = [
@@ -72,7 +99,7 @@ SILK = [
     ("MUTE", 192.0, 134.0, 1.0),
     ("C1 C2 C10 C11 22000uF 63V", 48.0, 112.0, 1.0),
     ("DC 9-12V CENTER NEGATIVE", 112.0, 142.0, 1.2),
-    ("XLR MUTE REV C", 168.0, 142.0, 1.4),
+    ("XLR MUTE REV D", 188.0, 142.0, 1.4),
 ]
 
 
@@ -223,8 +250,11 @@ def build() -> pcbnew.BOARD:
         fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         fp.SetOrientationDegrees(rot)
         if ref in lcsc:
-            fp.SetField("LCSC", lcsc[ref])
-            fp.GetFieldByName("LCSC").SetVisible(False)
+            if hasattr(fp, "SetField"):
+                fp.SetField("LCSC", lcsc[ref])
+                fp.GetFieldByName("LCSC").SetVisible(False)
+            else:
+                fp.SetProperty("LCSC", lcsc[ref])
         board.Add(fp)
         for pad in fp.Pads():
             net = pad_nets.get((ref, pad.GetNumber()))

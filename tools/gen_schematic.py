@@ -17,6 +17,7 @@ LIB_FILES = {
     "Device": "Device.kicad_sym",
     "Diode": "Diode.kicad_sym",
     "Transistor_BJT": "Transistor_BJT.kicad_sym",
+    "Transistor_FET": "Transistor_FET.kicad_sym",
     "Regulator_Linear": "Regulator_Linear.kicad_sym",
     "74xx": "74xx.kicad_sym",
     "Connector": "Connector.kicad_sym",
@@ -301,12 +302,12 @@ class Sch:
         path.write_text(
             f'''(kicad_sch (version 20230121) (generator eeschema)
   (uuid {SHEET_UUID})
-  (paper "A2")
+  (paper "A1")
   (title_block
     (title "XLR Mute Switch")
-    (date "2026-12-30")
-    (rev "C")
-    (comment 1 "Balanced shunt mute, phantom pass-through, DC jack powers the board")
+    (date "2027-01-01")
+    (rev "D")
+    (comment 1 "Balanced shunt mute with AC nulling, phantom pass-through, DC jack powers the board")
   )
   (lib_symbols
 {lib_block}
@@ -341,10 +342,10 @@ def build() -> None:
             {"1": "SHUNT", "2": "CAP_MID2"})
     s.place("R1", "Device", "R", "22k", 95, 80, "Resistor_SMD:R_0603_1608Metric",
             {"1": "SHUNT", "2": "COLD"}, lcsc="C31850")
-    s.place("U1", "xlr", "AQY212G2S", "AQY212G2S", 135, 75, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
-            {"1": "LED_A", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
-    s.place("U5", "xlr", "AQY212G2S", "AQY212G2S", 135, 110, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
-            {"1": "LED_A2", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C719552")
+    s.place("U1", "xlr", "GAQY212G2S", "GAQY212G2S", 135, 75, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
+            {"1": "LED_A", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C7435109")
+    s.place("U5", "xlr", "GAQY212G2S", "GAQY212G2S", 135, 110, "Package_SO:SO-4_4.4x4.3mm_P2.54mm",
+            {"1": "LED_A2", "2": "GND", "3": "SHUNT", "4": "COLD"}, lcsc="C7435109")
 
     # DC jack supply only. Pins 2 and 3 stay wired through; the board does not tap phantom.
     # Center-negative, like a guitar pedal. Pin 1 is the center (GND), pin 2 is the sleeve (positive).
@@ -383,7 +384,7 @@ def build() -> None:
     s.place("U3", "74xx", "74HC14", "74HC14D", 35, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"1": "FSW_DB", "2": "PRESSED"}, unit=1, lcsc="C5605")
     s.place("U3", "74xx", "74HC14", "74HC14D", 75, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
-            {"3": "GND"}, unit=2, lcsc="C5605")
+            {"3": "MUTE_REQ", "4": "CLAMP"}, unit=2, lcsc="C5605")
     s.place("U3", "74xx", "74HC14", "74HC14D", 110, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
             {"5": "GND"}, unit=3, lcsc="C5605")
     s.place("U3", "74xx", "74HC14", "74HC14D", 145, 220, "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
@@ -414,7 +415,7 @@ def build() -> None:
     s.place("R12", "Device", "R", "47k", 330, 185, "Resistor_SMD:R_0603_1608Metric",
             {"1": "MUTE_REQ", "2": "RAMP"}, lcsc="C25819")
     s.place("C9", "Device", "C", "1uF", 360, 185, "Capacitor_SMD:C_0603_1608Metric",
-            {"1": "RAMP", "2": "GND"}, lcsc="C15849")
+            {"1": "RAMP", "2": "GND"}, lcsc="C29936")
     s.place("R13", "Device", "R", "1k", 390, 185, "Resistor_SMD:R_0603_1608Metric",
             {"1": "RAMP", "2": "Q3_B"}, lcsc="C21190")
     s.place("Q3", "Transistor_BJT", "MMBT3904", "MMBT3904", 425, 185, "Package_TO_SOT_SMD:SOT-23",
@@ -428,7 +429,7 @@ def build() -> None:
     s.place("R15", "Device", "R", "1k", 405, 230, "Resistor_SMD:R_0603_1608Metric",
             {"1": "+5V", "2": "PWR_LED"}, lcsc="C21190")
     s.place("D9", "Device", "LED", "GREEN", 440, 230, "LED_SMD:LED_0603_1608Metric",
-            {"2": "PWR_LED", "1": "GND"}, lcsc="C72043")
+            {"2": "PWR_LED", "1": "GND"}, lcsc="C12624")
     s.place("R16", "Device", "R", "1k", 475, 230, "Resistor_SMD:R_0603_1608Metric",
             {"1": "MUTE_REQ", "2": "MUTE_LED"}, lcsc="C21190")
     s.place("D10", "Device", "LED", "RED", 510, 230, "LED_SMD:LED_0603_1608Metric",
@@ -439,17 +440,81 @@ def build() -> None:
     s.place("#PWR1", "power", "GND", "GND", 500, 60, "", {"1": "GND"}, in_bom=False, on_board=False)
     s.place("#PWR2", "power", "+5V", "+5V", 530, 60, "", {"1": "+5V"}, in_bom=False, on_board=False)
 
-    for pin in ("4", "6", "8", "10", "12"):
-        unit = {"4": 2, "6": 3, "8": 4, "10": 5, "12": 6}[pin]
+    for pin in ("6", "8", "10", "12"):
+        unit = {"6": 3, "8": 4, "10": 5, "12": 6}[pin]
         s.no_connect("U3", unit, pin)
     for pin, unit in (("6", 2), ("8", 3), ("11", 4)):
         s.no_connect("U4", unit, pin)
 
-    s.text("XLR mute rev C. Pins 2 and 3 stay DC-continuous. Mute shunts audio through the capacitors.", 15, 12, 2.2)
+    s.text("XLR mute rev D. Pins 2 and 3 stay DC-continuous. Mute shunts audio and nulls the residual.", 15, 12, 2.2)
     s.text("AUDIO: J1 to J2 straight through. C1/C2 and C10/C11 are back-to-back pairs in parallel. U1 and U5 short SHUNT to COLD.", 15, 18, 1.6)
     s.text("POWER: center-negative DC jack. Pin 1 center is GND, pin 2 sleeve is positive. SS14, 82 ohm, BZX84-C13. No phantom current.", 195, 22, 1.6)
     s.text("LOGIC: momentary footswitch, HOLD-PASS / HOLD-MUTE, 74HC14 debounce, 74HC86.", 15, 158, 1.6)
-    s.text("DRIVER: 47 ms ramp into a Darlington follower. Each AQY212G2S LED has 220 ohm. Board power is the DC jack.", 320, 168, 1.6)
+    s.text("DRIVER: 47 ms ramp into a Darlington follower. Each GAQY212G2S LED has 220 ohm. Board power is the DC jack.", 320, 168, 1.6)
+    s.text("NULL: TLV9062S senses each pin through 100 pF and drives the pin through 100 uF 63 V polymer pairs. Shutdown when unmuted.", 15, 305, 1.6)
+
+    # Mid-supply reference. The nulling amplifiers run from the DC jack, not from phantom.
+    s.place("R19", "Device", "R", "10k", 40, 330, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "+5V", "2": "VMID"}, lcsc="C25804")
+    s.place("R20", "Device", "R", "10k", 70, 330, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "VMID", "2": "GND"}, lcsc="C25804")
+    s.place("C16", "Device", "C", "10uF", 100, 330, "Capacitor_SMD:C_0805_2012Metric",
+            {"1": "VMID", "2": "GND"}, lcsc="C15850")
+    s.place("R21", "Device", "R", "10k", 140, 330, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "MUTE_REQ", "2": "GND"}, lcsc="C25804")
+    s.place("R22", "Device", "R", "100k", 175, 330, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "CLAMP", "2": "GND"}, lcsc="C25803")
+
+    s.place("U6", "xlr", "TLV9062S", "TLV9062SIDGSR", 250, 360, "Package_SO:VSSOP-10_3x3mm_P0.5mm",
+            {"1": "DRV_H", "2": "INV_H", "3": "VMID", "4": "GND", "5": "MUTE_REQ",
+             "6": "MUTE_REQ", "7": "VMID", "8": "INV_C", "9": "DRV_C", "10": "+5V"},
+            lcsc="C2058005")
+    s.place("C17", "Device", "C", "100nF", 290, 330, "Capacitor_SMD:C_0603_1608Metric",
+            {"1": "+5V", "2": "GND"}, lcsc="C14663")
+
+    # Hot pin nulling. 100 pF sense, integrator, 1 ohm drive, back-to-back 100 uF 63 V.
+    s.place("C18", "Device", "C", "100pF", 40, 370, "Capacitor_SMD:C_0603_1608Metric",
+            {"1": "HOT", "2": "SNS_H"}, lcsc="C44567")
+    s.place("R23", "Device", "R", "10M", 70, 370, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "SNS_H", "2": "VMID"}, lcsc="C114606")
+    s.place("R24", "Device", "R", "1k", 100, 370, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "SNS_H", "2": "INV_H"}, lcsc="C21190")
+    s.place("R25", "Device", "R", "4.7k", 140, 370, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "DRV_H", "2": "FB_H"}, lcsc="C2907034")
+    s.place("C19", "Device", "C", "22pF", 175, 370, "Capacitor_SMD:C_0603_1608Metric",
+            {"1": "FB_H", "2": "INV_H"}, lcsc="C376775")
+    s.place("Q4", "Transistor_FET", "2N7002", "2N7002", 210, 370, "Package_TO_SOT_SMD:SOT-23",
+            {"1": "CLAMP", "2": "INV_H", "3": "FB_H"}, lcsc="C8545")
+    s.place("R26", "Device", "R", "1", 330, 370, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "DRV_H", "2": "INJ_H"}, lcsc="C163871")
+    s.place("R27", "Device", "R", "1M", 365, 370, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "INJ_H", "2": "VMID"}, lcsc="C103201")
+    s.place("C20", "Device", "C_Polarized", "100uF 63V", 410, 360, "Capacitor_SMD:CP_Elec_10x10.5",
+            {"1": "INJ_H", "2": "CAPH"}, lcsc="C54321630")
+    s.place("C21", "Device", "C_Polarized", "100uF 63V", 450, 360, "Capacitor_SMD:CP_Elec_10x10.5",
+            {"1": "HOT", "2": "CAPH"}, lcsc="C54321630")
+
+    # Cold pin nulling, same values.
+    s.place("C22", "Device", "C", "100pF", 40, 410, "Capacitor_SMD:C_0603_1608Metric",
+            {"1": "COLD", "2": "SNS_C"}, lcsc="C44567")
+    s.place("R28", "Device", "R", "10M", 70, 410, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "SNS_C", "2": "VMID"}, lcsc="C114606")
+    s.place("R29", "Device", "R", "1k", 100, 410, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "SNS_C", "2": "INV_C"}, lcsc="C21190")
+    s.place("R30", "Device", "R", "4.7k", 140, 410, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "DRV_C", "2": "FB_C"}, lcsc="C2907034")
+    s.place("C23", "Device", "C", "22pF", 175, 410, "Capacitor_SMD:C_0603_1608Metric",
+            {"1": "FB_C", "2": "INV_C"}, lcsc="C376775")
+    s.place("Q5", "Transistor_FET", "2N7002", "2N7002", 210, 410, "Package_TO_SOT_SMD:SOT-23",
+            {"1": "CLAMP", "2": "INV_C", "3": "FB_C"}, lcsc="C8545")
+    s.place("R31", "Device", "R", "1", 330, 410, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "DRV_C", "2": "INJ_C"}, lcsc="C163871")
+    s.place("R32", "Device", "R", "1M", 365, 410, "Resistor_SMD:R_0603_1608Metric",
+            {"1": "INJ_C", "2": "VMID"}, lcsc="C103201")
+    s.place("C24", "Device", "C_Polarized", "100uF 63V", 410, 400, "Capacitor_SMD:CP_Elec_10x10.5",
+            {"1": "INJ_C", "2": "CAPC"}, lcsc="C54321630")
+    s.place("C25", "Device", "C_Polarized", "100uF 63V", 450, 400, "Capacitor_SMD:CP_Elec_10x10.5",
+            {"1": "COLD", "2": "CAPC"}, lcsc="C54321630")
     s.text("HOLD-PASS: SW1 to +5 V. HOLD-MUTE: SW1 to GND. Momentary footswitch closes tip to sleeve while pressed. DC 9-12 V, center negative.", 15, 290, 1.5)
 
     ROOT.mkdir(parents=True, exist_ok=True)

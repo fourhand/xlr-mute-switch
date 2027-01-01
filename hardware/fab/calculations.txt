@@ -1,30 +1,42 @@
 CALCULATED, NOT MEASURED
-MUTE DEPTH dB, worst case: Ron max 0.25 ohm, C -20%, ESR 0.011 ohm
+PASSIVE MUTE DEPTH dB, worst case: GAQY Ron max 0.05 ohm parallel, C -20%, ESR 0.011 ohm
 source_ohm       20       50      100     1000    10000    20000
-       150   -49.18   -53.50   -54.71   -55.20   -55.20   -55.20
-REV B COMPARE 150 ohm worst: rev B 20 Hz -49.18 dB, 20 kHz -55.20 dB; rev C 20 Hz -49.18 dB, 20 kHz -55.20 dB
-       200   -51.68   -56.00   -57.21   -57.69   -57.70   -57.70
-       300   -55.20   -59.51   -60.72   -61.21   -61.22   -61.22
-MUTE DEPTH dB, typical Ron 0.10 ohm, nominal C
-       150   -51.97   -58.31   -61.08   -62.60   -62.62   -62.62
-       200   -54.47   -60.81   -63.58   -65.10   -65.12   -65.12
-       300   -57.99   -64.33   -67.10   -68.62   -68.64   -68.64
+       150   -50.34   -57.91   -62.77   -67.72   -67.82   -67.82
+       200   -52.84   -60.41   -65.27   -70.22   -70.32   -70.32
+       300   -56.36   -63.93   -68.79   -73.74   -73.84   -73.84
+NULLING MUTE DEPTH dB, worst case: 150 ohm source, sense 100 pF, GBW allowance 7 MHz,
+drive pair 100 uF -20%, polymer ESR allowance 0.050 ohm each, drive resistor 1.0 ohm
+source_ohm       20       50      100     1000    10000    20000
+       150   -84.35   -92.00   -97.02  -102.14   -93.50   -88.28
+       200   -86.85   -94.50   -99.52  -104.64   -96.00   -90.78
+       300   -90.37   -98.02  -103.04  -108.16   -99.52   -94.30
+REV C COMPARE 150 ohm worst: rev C 20 Hz -49.18 dB, 20 kHz -55.20 dB; rev D 20 Hz -84.35 dB, 20 kHz -88.28 dB
+The -80 dB target is the calculated nulling depth. A passive shunt alone stays capacitor-limited near -50 dB at 20 Hz. Pins 2 and 3 stay wired, and the nulling capacitors block phantom DC.
+MUTE DEPTH dB, typical passive Ron 0.034 ohm, nominal C, nulling included
+       150   -84.35   -92.01   -97.04  -102.20   -93.66   -88.57
+       200   -86.85   -94.51   -99.54  -104.70   -96.16   -91.07
+       300   -90.37   -98.03  -103.06  -108.22   -99.68   -94.59
 UNMUTED SHUNT, 22 kohm only, no phantom tap: 22000 ohm
-INSERTION LOSS dB
+INSERTION LOSS dB, 22 kohm only, same method as rev C
   150 ohm mic, 1.5 kohm preamp, 22 kohm only: -0.054
   200 ohm mic, 2 kohm preamp, 22 kohm only: -0.071
   150 ohm mic, 10 kohm preamp, 22 kohm only: -0.058
-REV B COMPARE insertion, 200 ohm mic, 2 kohm preamp: rev B phantom taps -0.197 dB, rev B 22 kohm only -0.071 dB
+INSERTION LOSS dB, 200 ohm mic, 2 kohm preamp, 22 kohm plus PhotoMOS Cout
+  1000 Hz: rev C Cout estimate -0.071 dB, rev D Cout and 100 pF sense -0.071 dB
+  20000 Hz: rev C Cout estimate -0.072 dB, rev D Cout and 100 pF sense -0.072 dB
+REV C COMPARE insertion, 200 ohm mic, 2 kohm preamp: rev B phantom taps -0.197 dB, rev C 22 kohm only -0.071 dB
+The published -0.07 dB figure is the 22 kohm load only. PhotoMOS Cout adds loss at 20 kHz on both rev C and rev D.
 LED CURRENT each PhotoMOS: typ 11.18 mA, min 7.58 mA, high 12.15 mA
 LED CURRENT both PhotoMOS: typ 22.36 mA, min 15.15 mA
-5V CURRENT muted typ 29.46 mA, unmuted idle 4.00 mA
+5V CURRENT muted typ 30.61 mA, unmuted idle 3.55 mA
 ZENER max at 5 mA and 85 C: 14.76 V
-  DC 9 V, load 30 mA: PRE 6.12 V, Iz 0.0 mA, Pz 0 mW
-  DC 12 V, load 30 mA: PRE 9.12 V, Iz 0.0 mA, Pz 0 mW
+  DC 9 V, load 31 mA: PRE 6.06 V, Iz 0.0 mA, Pz 0 mW
+  DC 12 V, load 31 mA: PRE 9.06 V, Iz 0.0 mA, Pz 0 mW
   DC 12 V, load 5 mA: PRE 11.19 V, Iz 0.0 mA, Pz 0 mW
   DC 15 V, load 5 mA: PRE 14.19 V, Iz 0.0 mA, Pz 0 mW
   DC 18 V, load 5 mA: PRE 15.30 V, Iz 23.0 mA, Pz 352 mW
 DC JACK: center negative. Pin 1 center is GND, pin 2 sleeve is positive. SS14 blocks a center-positive adapter.
-BOARD 5V DEMAND muted 29.46 mA, supplied by the DC jack
-BOARD PHANTOM CURRENT: 0.00 mA. Pins 2 and 3 are not tapped.
+BOARD 5V DEMAND muted 30.61 mA, supplied by the DC jack
+BOARD PHANTOM CURRENT: 0.00 mA steady state. Sense and drive capacitors block DC after they charge.
 Mixer phantom passes straight through pin 2 and pin 3. Mute does not open that DC path.
+NULLING LIMIT: calculated depth, not a measurement. Loop gain uses a 7 MHz bandwidth allowance.
