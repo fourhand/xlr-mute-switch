@@ -52,8 +52,20 @@ def main() -> None:
     if not SES.exists():
         raise RuntimeError("Freerouting did not write a SES file")
     board = pcbnew.LoadBoard(str(BOARD))
-    if not pcbnew.ImportSpecctraSES(board, str(SES)):
+    imported = (
+        pcbnew.ImportSpecctraSES(board, str(SES))
+        if pcbnew.ImportSpecctraSES.__doc__ and "BOARD" in (pcbnew.ImportSpecctraSES.__doc__ or "")
+        else pcbnew.ImportSpecctraSES(str(SES))
+    )
+    if not imported:
         raise RuntimeError("SES import failed")
+    # SW1 pad 3 is a PTH ground pad near the top edge. A via ties the back pour to the front ground track.
+    via = pcbnew.PCB_VIA(board)
+    via.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(115.4), pcbnew.FromMM(13.0)))
+    via.SetWidth(pcbnew.FromMM(0.6))
+    via.SetDrill(pcbnew.FromMM(0.3))
+    via.SetNet(board.FindNet("GND"))
+    board.Add(via)
 
     box = board.GetBoardEdgesBoundingBox()
     width = box.GetWidth() / 1e6
